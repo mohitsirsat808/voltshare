@@ -36,9 +36,17 @@ api.interceptors.response.use(
 /** Extracts { message, errors } from an Axios error in one place. */
 export function apiError(error) {
   const data = error.response?.data;
+  // When the Express server is down, Vite's dev proxy answers with a
+  // plain-text 500 (no JSON `success` field). Turn that confusing
+  // "Request failed with status code 500" into an actionable hint.
+  const backendUnreachable =
+    error.response?.status === 500 && !(data && typeof data === 'object' && data.success !== undefined);
+
   return {
     status: error.response?.status || 0,
-    message: data?.message || error.message || 'Network error — is the server running?',
+    message: backendUnreachable
+      ? 'Cannot reach the VoltShare API. Is the backend running on port 5000? Start it with "npm run dev" in the server/ folder (or just "npm run dev" at the project root) — see README → Troubleshooting.'
+      : data?.message || error.message || 'Network error — is the server running?',
     errors: data?.errors || [],
   };
 }

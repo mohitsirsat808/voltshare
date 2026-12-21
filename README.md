@@ -123,26 +123,30 @@ voltshare/
 # 1. Clone / extract the project
 cd voltshare
 
-# 2. Backend
-cd server
-npm install
-cp .env.example .env        # Windows: copy .env.example .env
-#   → edit .env:
+# 2. Install everything (server + client) with one command
+npm run install:all
+
+# 3. Configure the backend
+cp server/.env.example server/.env   # Windows cmd: copy server\.env.example server\.env
+#   → edit server/.env:
 #     MONGO_URI=mongodb+srv://<user>:<pass>@<cluster>/voltshare   (Atlas)
 #     or MONGO_URI=mongodb://127.0.0.1:27017/voltshare            (local)
 #     JWT_SECRET=any-long-random-string
 
-# 3. Load demo data (2 demo accounts + 11 chargers + bookings)
+# 4. Load demo data (2 demo accounts + 11 chargers + bookings)
 npm run seed                # add -- --fresh to wipe and rebuild data
 
-# 4. Start the API  →  http://localhost:5000
-npm run dev
-
-# 5. Frontend — open a second terminal
-cd ../client
-npm install
-npm run dev                 # →  http://localhost:5173
+# 5. Start BOTH backend and frontend in one terminal
+npm run dev                 # API → http://localhost:5000 · client → http://localhost:5173
 ```
+
+> Prefer separate terminals? Run `npm run dev` inside `server/` and, in a second
+> terminal, `npm run dev` inside `client/` — same result.
+
+**Both processes must stay running.** The React app proxies `/api` calls to the
+Express server on port 5000; if only the client is running you'll see
+`[vite] http proxy error ... ECONNREFUSED` in the terminal and
+"Cannot reach the VoltShare API…" in the UI (see Troubleshooting below).
 
 ### Demo accounts (created by the seed script)
 
@@ -159,6 +163,27 @@ npm run dev                 # →  http://localhost:5173
 cd server
 node scripts/dev-mongo.js   # keep running, then start the API in another terminal
 ```
+
+### 🛠 Troubleshooting
+
+**Symptom: `[vite] http proxy error ... AggregateError [ECONNREFUSED]` in the Vite terminal, and "Request failed with status code 500" / "Cannot reach the VoltShare API" in the browser.**
+The Express backend on port 5000 is not running — Vite forwards `/api/*` calls to it and reports the refused connection as a proxy error/500. Fix:
+1. Look at the **server terminal** (labelled `server` when using root `npm run dev`). If it's not running at all, start it: `npm run dev` inside `server/`.
+2. If it exited at startup, the log tells you why — the two most common causes:
+   - `Missing required environment variables: MONGO_URI, JWT_SECRET` → you skipped the `.env` step (Windows cmd needs `copy`, not `cp`).
+   - `MongoDB connection failed: ...` → wrong `MONGO_URI`, local MongoDB not started, or Atlas IP not allowlisted (**Atlas → Network Access → Add IP → allow `0.0.0.0/0` for testing**).
+3. Confirm the backend is up: open <http://localhost:5000/api/stats/platform> in the browser — it should return JSON like `{"success":true,...}`. Then reload the client.
+
+**Symptom: `MongoDB connection failed: querySrv ...` or timeouts with Atlas.**
+Check the connection string format (`mongodb+srv://user:pass@cluster.net/voltshare`), URL-encode special characters in the password, and allowlist your IP (or `0.0.0.0/0` while developing).
+
+**Symptom: `Error: listen EADDRINUSE: port 5000 already in use`.**
+Something else owns port 5000. Set `PORT=5001` in `server/.env` **and** change the proxy target in `client/vite.config.js` to `http://localhost:5001`, then restart both.
+
+**Symptom: `node:internal/modules/cjs/loader ... MODULE_NOT_FOUND`.**
+Dependencies aren't installed in that folder — run `npm install` there (or `npm run install:all` at the root).
+
+**Node version errors** (e.g. unsupported engines): use Node.js 18 or newer (`node -v`).
 
 ---
 
