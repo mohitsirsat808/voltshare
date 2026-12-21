@@ -112,33 +112,41 @@ voltshare/
 ## 🚀 Setup and installation
 
 ### Prerequisites
-- **Node.js 18+** ([nodejs.org](https://nodejs.org))
-- **MongoDB** — either:
-  - **Option A (recommended, zero install):** free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas) — create an account → New Cluster → Database Access (add user) → Network Access (allow your IP) → copy the connection string, **or**
-  - **Option B:** local MongoDB Community Server ([install guide](https://www.mongodb.com/docs/manual/installation/))
+- **Node.js 18+** ([nodejs.org](https://nodejs.org)) — that's all. **No MongoDB and no `.env` setup required to try it.**
 
-### Steps
+### Zero-config quick start (2 commands)
 
 ```bash
-# 1. Clone / extract the project
+# 1. Clone / extract the project and install everything (server + client)
 cd voltshare
-
-# 2. Install everything (server + client) with one command
 npm run install:all
 
-# 3. Configure the backend
-cp server/.env.example server/.env   # Windows cmd: copy server\.env.example server\.env
-#   → edit server/.env:
-#     MONGO_URI=mongodb+srv://<user>:<pass>@<cluster>/voltshare   (Atlas)
-#     or MONGO_URI=mongodb://127.0.0.1:27017/voltshare            (local)
-#     JWT_SECRET=any-long-random-string
-
-# 4. Load demo data (2 demo accounts + 11 chargers + bookings)
-npm run seed                # add -- --fresh to wipe and rebuild data
-
-# 5. Start BOTH backend and frontend in one terminal
+# 2. Start BOTH backend and frontend in one terminal
 npm run dev                 # API → http://localhost:5000 · client → http://localhost:5173
 ```
+
+On first start the backend:
+1. creates `server/.env` automatically with working defaults,
+2. starts a **temporary in-memory MongoDB** (no database installation needed — the first start may download its binaries, ~1 minute),
+3. **auto-seeds demo data** (2 demo accounts + 11 chargers + sample bookings).
+
+> ⚠️ In-memory mode keeps data **only while the server runs** — restarting resets it.
+> For persistent data, add a real MongoDB (next section).
+
+### Optional: persistent data with MongoDB
+
+Edit `server/.env` (auto-created on first run, or copy from `server/.env.example`):
+
+```bash
+MONGO_URI=mongodb+srv://<user>:<pass>@<cluster>/voltshare   # Atlas (free tier is fine)
+# or
+MONGO_URI=mongodb://127.0.0.1:27017/voltshare               # local MongoDB
+```
+
+The server auto-seeds the demo data on first boot with an empty database.
+Using **Atlas**: create a free cluster → Database Access (add user) → Network Access (allow your IP, or `0.0.0.0/0` for testing) → copy the connection string.
+
+Manual seeding is still available: `npm run seed` (add `-- --fresh` to wipe and rebuild).
 
 > Prefer separate terminals? Run `npm run dev` inside `server/` and, in a second
 > terminal, `npm run dev` inside `client/` — same result.
@@ -148,39 +156,34 @@ Express server on port 5000; if only the client is running you'll see
 `[vite] http proxy error ... ECONNREFUSED` in the terminal and
 "Cannot reach the VoltShare API…" in the UI (see Troubleshooting below).
 
-### Demo accounts (created by the seed script)
+### Demo accounts (auto-seeded)
 
 | Role | Email | Password |
 |---|---|---|
 | 🚗 Driver | `driver@voltshare.in` | `driver123` |
 | 🔌 Host | `host@voltshare.in` | `host1234` |
 
-### Alternative: no MongoDB at all
+### 🩺 `npm run doctor` — when something doesn't start
 
-`server/scripts/dev-mongo.js` starts a throwaway **in-memory MongoDB** (used by the test suite):
-
-```bash
-cd server
-node scripts/dev-mongo.js   # keep running, then start the API in another terminal
-```
+Checks Node version, dependencies, `server/.env`, database reachability
+(or in-memory mode) and whether port 5000 is free — then tells you what to do.
+Run it from the project root and read the ✅/❌ output.
 
 ### 🛠 Troubleshooting
 
-**Symptom: `[vite] http proxy error ... AggregateError [ECONNREFUSED]` in the Vite terminal, and "Request failed with status code 500" / "Cannot reach the VoltShare API" in the browser.**
+**Symptom: `[vite] http proxy error ... AggregateError [ECONNREFUSED]` in the Vite terminal, and "Cannot reach the VoltShare API" in the browser.**
 The Express backend on port 5000 is not running — Vite forwards `/api/*` calls to it and reports the refused connection as a proxy error/500. Fix:
-1. Look at the **server terminal** (labelled `server` when using root `npm run dev`). If it's not running at all, start it: `npm run dev` inside `server/`.
-2. If it exited at startup, the log tells you why — the two most common causes:
-   - `Missing required environment variables: MONGO_URI, JWT_SECRET` → you skipped the `.env` step (Windows cmd needs `copy`, not `cp`).
-   - `MongoDB connection failed: ...` → wrong `MONGO_URI`, local MongoDB not started, or Atlas IP not allowlisted (**Atlas → Network Access → Add IP → allow `0.0.0.0/0` for testing**).
+1. Look at the **server terminal** (labelled `[server]` when using root `npm run dev`) — that's where the real error is.
+2. Run `npm run doctor` and follow its ❌ hints.
 3. Confirm the backend is up: open <http://localhost:5000/api/stats/platform> in the browser — it should return JSON like `{"success":true,...}`. Then reload the client.
 
-**Symptom: `MongoDB connection failed: querySrv ...` or timeouts with Atlas.**
-Check the connection string format (`mongodb+srv://user:pass@cluster.net/voltshare`), URL-encode special characters in the password, and allowlist your IP (or `0.0.0.0/0` while developing).
+**Symptom: `MongoDB connection failed: ...` (only when MONGO_URI is set).**
+Check the connection string format (`mongodb+srv://user:pass@cluster.net/voltshare`), URL-encode special characters in the password, and allowlist your IP (Atlas → Network Access). Or empty `MONGO_URI` in `server/.env` to fall back to zero-config in-memory mode.
 
 **Symptom: `Error: listen EADDRINUSE: port 5000 already in use`.**
 Something else owns port 5000. Set `PORT=5001` in `server/.env` **and** change the proxy target in `client/vite.config.js` to `http://localhost:5001`, then restart both.
 
-**Symptom: `node:internal/modules/cjs/loader ... MODULE_NOT_FOUND`.**
+**Symptom: `node:internal/modules/cjs/loader ... MODULE_NOT_FOUND` or `'nodemon' is not recognized`.**
 Dependencies aren't installed in that folder — run `npm install` there (or `npm run install:all` at the root).
 
 **Node version errors** (e.g. unsupported engines): use Node.js 18 or newer (`node -v`).

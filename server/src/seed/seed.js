@@ -2,8 +2,8 @@
  * Seed script: creates demo accounts, chargers around Bengaluru and a
  * spread of bookings so the dashboards, map search and charts have data.
  *
- * Usage:  npm run seed        (from the server/ folder)
- * Reset:  npm run seed:fresh  (drops existing VoltShare data first)
+ * Usage:  npm run seed              (from the server/ folder)
+ * Reset:  npm run seed -- --fresh   (drops existing VoltShare data first)
  */
 const mongoose = require('mongoose');
 const config = require('../config/env');
@@ -162,16 +162,27 @@ function pick(arr, i) {
   return arr[i % arr.length];
 }
 
-async function seed() {
-  await mongoose.connect(config.mongoUri);
+async function runSeed({ fresh = false } = {}) {
+  const ownsConnection = mongoose.connection.readyState === 0;
+  if (ownsConnection) {
+    if (!config.mongoUri) {
+      console.error(
+        'MONGO_URI is empty (zero-config in-memory mode). The API seeds its temporary\n' +
+          'database automatically on start-up, so `npm run seed` is not needed.\n' +
+          'To seed a real database, set MONGO_URI in server/.env first.'
+      );
+      process.exit(1);
+    }
+    await mongoose.connect(config.mongoUri);
+  }
 
   const existing = await User.find({ email: { $in: demoUsers.map((u) => u.email) } });
-  if (existing.length > 0 && !process.argv.includes('--fresh')) {
+  if (existing.length > 0 && !fresh) {
     console.log('Seed data already present (use --fresh to rebuild). Exiting.');
-    await mongoose.disconnect();
+    if (ownsConnection) await mongoose.disconnect();
     return;
   }
-  if (process.argv.includes('--fresh')) {
+  if (fresh) {
     await Promise.all([User.deleteMany({}), Charger.deleteMany({}), Booking.deleteMany({})]);
     console.log('Cleared existing data.');
   }
@@ -283,10 +294,14 @@ async function seed() {
   };
   console.log('Seed complete:', counts);
   console.log('Demo login -> driver: driver@voltshare.in / driver123 | host: host@voltshare.in / host1234');
-  await mongoose.disconnect();
+  if (ownsConnection) await mongoose.disconnect();
 }
 
-seed().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+module.exports = { runSeed, demoUsers };
+
+if (require.main === module) {
+  runSeed({ fresh: process.argv.includes('--fresh') }).catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

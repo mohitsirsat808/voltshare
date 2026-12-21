@@ -1,6 +1,6 @@
 const createApp = require('./app');
 const config = require('./config/env');
-const connectDB = require('./config/db');
+const { connectDB, closeDB } = require('./config/db');
 
 async function start() {
   await connectDB();
@@ -14,6 +14,11 @@ async function start() {
   const shutdown = (signal) => async () => {
     console.log(`\n${signal} received, closing server...`);
     server.close(() => process.exit(0));
+    try {
+      await closeDB();
+    } catch {
+      /* already closing */
+    }
     setTimeout(() => process.exit(1), 5000).unref();
   };
   process.on('SIGINT', shutdown('SIGINT'));
