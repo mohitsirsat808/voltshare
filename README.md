@@ -96,6 +96,9 @@ voltshare/
 
 ## 📸 Screenshots
 
+![VoltShare demo walkthrough](docs/screenshots/demo.gif)
+*Quick walkthrough (~15 s): landing → login → map search → charger detail → booking modal → driver dashboard → host dashboard → booking requests.*
+
 | | |
 |---|---|
 | ![Landing](docs/screenshots/01-landing.png) | ![Driver dashboard](docs/screenshots/02-driver-dashboard.png) |
