@@ -1,20 +1,11 @@
-/**
- * VoltShare environment doctor — finds out quickly WHY the API will not
- * start on this machine. Run from the server/ folder:
- *
- *   npm run doctor
- *
- * Checks Node version, dependencies, server/.env, database reachability
- * and whether port 5000 is free, then prints a suggested next step.
- * Never prints secret values — only whether they are set.
- */
+
 const fs = require('fs');
 const path = require('path');
 const net = require('net');
 
-const ok = (msg) => console.log(`  ✅ ${msg}`);
-const bad = (msg) => console.log(`  ❌ ${msg}`);
-const warn = (msg) => console.log(`  ⚠️  ${msg}`);
+const ok = (msg) => console.log(`   ${msg}`);
+const bad = (msg) => console.log(`   ${msg}`);
+const warn = (msg) => console.log(`    ${msg}`);
 const rootDir = path.join(__dirname, '..');
 
 function checkPortFree(port) {

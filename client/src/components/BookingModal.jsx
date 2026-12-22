@@ -5,11 +5,7 @@ import { ErrorBanner } from './ui';
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
-/**
- * Modal form to request a charging slot on a specific charger.
- * Shows the live cost estimate; the server recomputes and validates
- * everything (including slot conflicts) on submit.
- */
+
 export default function BookingModal({ charger, onClose, onBooked }) {
   const toast = useToast();
   const [form, setForm] = useState({

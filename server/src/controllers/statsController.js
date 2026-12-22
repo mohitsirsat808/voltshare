@@ -4,7 +4,6 @@ const asyncHandler = require('../utils/asyncHandler');
 
 const MONTHS_BACK = 6;
 
-/** "YYYY-MM-DD" string of the first day N months ago (UTC). */
 function monthsAgoStr(n) {
   const d = new Date();
   d.setUTCMonth(d.getUTCMonth() - n);
@@ -12,11 +11,7 @@ function monthsAgoStr(n) {
   return d.toISOString().slice(0, 10);
 }
 
-/**
- * GET /api/stats/host (host)
- * Aggregation pipelines: monthly earnings, status breakdown,
- * earnings per charger and quick counters.
- */
+
 exports.hostStats = asyncHandler(async (req, res) => {
   const hostId = req.user._id;
   const since = monthsAgoStr(MONTHS_BACK - 1);
@@ -89,10 +84,6 @@ exports.hostStats = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * GET /api/stats/driver (protected)
- * Monthly spend, status breakdown and quick counters.
- */
 exports.driverStats = asyncHandler(async (req, res) => {
   const driverId = req.user._id;
   const since = monthsAgoStr(MONTHS_BACK - 1);
@@ -134,7 +125,6 @@ exports.driverStats = asyncHandler(async (req, res) => {
   });
 });
 
-/** GET /api/stats/platform (public) — hero numbers for the landing page */
 exports.platformStats = asyncHandler(async (_req, res) => {
   const [chargers, cities, sessions, energyAgg] = await Promise.all([
     Charger.countDocuments({ isAvailable: true }),

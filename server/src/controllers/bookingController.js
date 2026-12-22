@@ -6,11 +6,7 @@ const { validateBooking, validateReview, timeToMinutes, intervalsOverlap } = req
 
 const ACTIVE_STATUSES = ['pending', 'confirmed'];
 
-/**
- * POST /api/bookings (driver)
- * Creates a booking request after checking for slot conflicts on the
- * target charger. Cost is computed server-side from the charger price.
- */
+
 exports.createBooking = asyncHandler(async (req, res) => {
   const { errors, value } = validateBooking(req.body);
   if (errors.length > 0) throw ApiError.badRequest('Please fix the highlighted fields', errors);
@@ -83,12 +79,7 @@ exports.myHostBookings = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { bookings: bookings.map((b) => b.toJSON()) } });
 });
 
-/**
- * PATCH /api/bookings/:id/status  { action: confirm|reject|cancel|complete }
- * Enforces the state machine in Booking.TRANSITIONS plus ownership rules:
- *   - confirm / reject / complete -> charger host only
- *   - cancel -> driver (until start time) or host, never after completion
- */
+
 exports.updateBookingStatus = asyncHandler(async (req, res) => {
   const { action } = req.body;
   const transition = Booking.TRANSITIONS[action];
@@ -133,11 +124,7 @@ exports.updateBookingStatus = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * PATCH /api/bookings/:id/review  { rating, review } (driver)
- * Only the booking's own driver, and only once completed. Recomputes
- * the charger's rolling rating from every reviewed booking.
- */
+
 exports.reviewBooking = asyncHandler(async (req, res) => {
   const { errors, value } = validateReview(req.body);
   if (errors.length > 0) throw ApiError.badRequest('Please fix the highlighted fields', errors);
@@ -155,7 +142,6 @@ exports.reviewBooking = asyncHandler(async (req, res) => {
   booking.review = value.review;
   await booking.save();
 
-  // Recompute the charger rating aggregate
   const [agg] = await Booking.aggregate([
     { $match: { charger: booking.charger, rating: { $exists: true, $ne: null } } },
     { $group: { _id: '$charger', avg: { $avg: '$rating' }, count: { $sum: 1 } } },

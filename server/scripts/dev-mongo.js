@@ -1,10 +1,4 @@
-/**
- * Starts a persistent in-memory MongoDB (single instance, fixed port 27017)
- * so the API + seed scripts can talk to it during local development
- * without installing MongoDB. Dev helper only — tests boot their own.
- *
- * Usage: node scripts/dev-mongo.js   (keeps running until Ctrl+C)
- */
+
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 async function main() {

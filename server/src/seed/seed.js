@@ -1,10 +1,4 @@
-/**
- * Seed script: creates demo accounts, chargers around Bengaluru and a
- * spread of bookings so the dashboards, map search and charts have data.
- *
- * Usage:  npm run seed              (from the server/ folder)
- * Reset:  npm run seed -- --fresh   (drops existing VoltShare data first)
- */
+
 const mongoose = require('mongoose');
 const config = require('../config/env');
 

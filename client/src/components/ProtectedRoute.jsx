@@ -1,7 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-/** Renders children only for logged-in users; others land on /login. */
 export default function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth();
   const location = useLocation();

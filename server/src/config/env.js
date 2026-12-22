@@ -1,12 +1,4 @@
-/**
- * Centralised, validated access to environment variables.
- *
- * Zero-config friendly: when server/.env does not exist it is created
- * automatically with working defaults — an empty MONGO_URI (→ temporary
- * in-memory MongoDB, see config/db.js) and a development JWT secret.
- * Point MONGO_URI at Atlas or a local MongoDB whenever you want real,
- * persistent storage.
- */
+
 const fs = require('fs');
 const path = require('path');
 

@@ -1,8 +1,4 @@
-/**
- * Typed HTTP error used across controllers.
- * Any layer can `throw new ApiError(statusCode, message, fieldErrors?)`
- * and the central error handler turns it into a JSON response.
- */
+
 class ApiError extends Error {
   constructor(statusCode, message, errors = undefined) {
     super(message);

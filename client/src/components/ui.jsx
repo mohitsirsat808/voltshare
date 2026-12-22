@@ -30,7 +30,6 @@ export function ErrorBanner({ message, onRetry }) {
   );
 }
 
-/** Interactive 1–5 star input; readOnly mode shows average ratings. */
 export function StarRating({ value = 0, onChange, readOnly = false, size = 'md' }) {
   const stars = [1, 2, 3, 4, 5];
   return (

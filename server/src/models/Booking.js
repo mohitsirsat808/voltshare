@@ -12,7 +12,6 @@ const bookingSchema = new mongoose.Schema(
     // Denormalised for fast host-side queries (host never changes afterwards)
     host: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
 
-    /** Session date "YYYY-MM-DD" (local-to-user); sessions cannot cross midnight in this MVP. */
     date: {
       type: String,
       required: true,
@@ -58,10 +57,6 @@ const bookingSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-
-/* Indexes backing the two hottest queries:
-   1. conflict check  -> charger + date + active statuses
-   2. host dashboard  -> host + status + createdAt */
 bookingSchema.index({ charger: 1, date: 1, status: 1 });
 bookingSchema.index({ host: 1, status: 1, createdAt: -1 });
 bookingSchema.index({ driver: 1, status: 1, createdAt: -1 });
@@ -76,11 +71,7 @@ bookingSchema.statics.overlapsAny = function overlapsAny(booking, docs) {
   });
 };
 
-/**
- * Allowed status transitions: { action: { from: [...], by: roles } }.
- * The controller additionally verifies the actor owns the booking on
- * the relevant side (host = charger owner, driver = requester).
- */
+
 bookingSchema.statics.TRANSITIONS = {
   confirm: { from: ['pending'], to: 'confirmed' },
   reject: { from: ['pending'], to: 'rejected' },

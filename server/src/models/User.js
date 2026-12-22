@@ -51,7 +51,7 @@ userSchema.methods.comparePassword = function comparePassword(candidate) {
   return bcrypt.compare(candidate, this.password);
 };
 
-/** Public shape returned to clients (never includes the hash). */
+/** Public shape returned to clients . */
 userSchema.methods.toPublicJSON = function toPublicJSON() {
   return {
     id: this._id,

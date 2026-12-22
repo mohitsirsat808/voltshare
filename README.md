@@ -1,4 +1,4 @@
-# ⚡ VoltShare — Peer-to-Peer EV Charger Sharing Network (MERN)
+#  VoltShare — Peer-to-Peer EV Charger Sharing Network (MERN)
 
 **The problem:** India's EV adoption is exploding, but public charging infrastructure isn't keeping pace. A driver at 4% battery with the nearest public station 12 km away can't make it. Meanwhile, thousands of home chargers sit idle ~22 hours a day — used once a day for personal charging and earning their owners nothing on a ₹40,000+ installation.
 
@@ -6,7 +6,7 @@
 
 ---
 
-## ✨ Features
+## Features
 
 ### Driver experience
 - Register/login as a driver with secure JWT authentication
@@ -31,7 +31,7 @@
 
 ---
 
-## 🛠 Technologies
+##  Technologies
 
 | Layer | Stack |
 |---|---|
@@ -44,7 +44,7 @@
 
 ---
 
-## 🏗 Application architecture
+## Application architecture
 
 ```
 voltshare/
@@ -94,7 +94,7 @@ voltshare/
 
 ---
 
-## 📸 Screenshots
+## Screenshots
 
 ![VoltShare demo walkthrough](docs/screenshots/demo.gif)
 *Quick walkthrough (~15 s): landing → login → map search → charger detail → booking modal → driver dashboard → host dashboard → booking requests.*
@@ -112,7 +112,7 @@ voltshare/
 
 ---
 
-## 🚀 Setup and installation
+## Setup and installation
 
 ### Prerequisites
 - **Node.js 18+** ([nodejs.org](https://nodejs.org)) — that's all. **No MongoDB and no `.env` setup required to try it.**
@@ -133,15 +133,12 @@ On first start the backend:
 2. starts a **temporary in-memory MongoDB** (no database installation needed — the first start may download its binaries, ~1 minute),
 3. **auto-seeds demo data** (2 demo accounts + 11 chargers + sample bookings).
 
-> ⚠️ In-memory mode keeps data **only while the server runs** — restarting resets it.
-> For persistent data, add a real MongoDB (next section).
-
 ### Optional: persistent data with MongoDB
 
 Edit `server/.env` (auto-created on first run, or copy from `server/.env.example`):
 
 ```bash
-MONGO_URI=mongodb+srv://<user>:<pass>@<cluster>/voltshare   # Atlas (free tier is fine)
+MONGO_URI=mongodb+srv://<user>:<pass>@<cluster>/voltshare   # 
 # or
 MONGO_URI=mongodb://127.0.0.1:27017/voltshare               # local MongoDB
 ```
@@ -163,21 +160,21 @@ Express server on port 5000; if only the client is running you'll see
 
 | Role | Email | Password |
 |---|---|---|
-| 🚗 Driver | `driver@voltshare.in` | `driver123` |
-| 🔌 Host | `host@voltshare.in` | `host1234` |
+|  Driver | `driver@voltshare.in` | `driver123` |
+|  Host | `host@voltshare.in` | `host1234` |
 
-### 🩺 `npm run doctor` — when something doesn't start
+###  `npm run doctor` — when something doesn't start
 
 Checks Node version, dependencies, `server/.env`, database reachability
 (or in-memory mode) and whether port 5000 is free — then tells you what to do.
-Run it from the project root and read the ✅/❌ output.
+Run it from the project root and read the output.
 
-### 🛠 Troubleshooting
+### Troubleshooting
 
 **Symptom: `[vite] http proxy error ... AggregateError [ECONNREFUSED]` in the Vite terminal, and "Cannot reach the VoltShare API" in the browser.**
 The Express backend on port 5000 is not running — Vite forwards `/api/*` calls to it and reports the refused connection as a proxy error/500. Fix:
 1. Look at the **server terminal** (labelled `[server]` when using root `npm run dev`) — that's where the real error is.
-2. Run `npm run doctor` and follow its ❌ hints.
+2. Run `npm run doctor` and follow its  hints.
 3. Confirm the backend is up: open <http://localhost:5000/api/stats/platform> in the browser — it should return JSON like `{"success":true,...}`. Then reload the client.
 
 **Symptom: `MongoDB connection failed: ...` (only when MONGO_URI is set).**
@@ -193,7 +190,7 @@ Dependencies aren't installed in that folder — run `npm install` there (or `np
 
 ---
 
-## 🧪 Testing
+## Testing
 
 ```bash
 cd server
@@ -209,7 +206,7 @@ Manual verification performed during development: registered from the browser UI
 
 ---
 
-## 🤖 AI development experience (Code0)
+##  AI development experience (Code0)
 
 The Code0 VS Code extension was used throughout development as the AI pair-programmer: understanding generated code, drafting components/APIs, wiring database logic, debugging failures and generating tests. Below are 5 specific activities — what Code0 did, what was independently verified, and the outcome.
 
@@ -240,7 +237,7 @@ The Code0 VS Code extension was used throughout development as the AI pair-progr
 
 ---
 
-## 🧭 Known limitations
+## Known limitations
 
 - **No in-app payment gateway** — payment is "direct to host" (UPI/cash) by design for the MVP; `estimatedCost` is an estimate based on requested kWh, not metered energy.
 - **Sessions can't cross midnight** (single-date `HH:mm` windows; max 8 h). Hosts have no weekly availability schedule yet.
@@ -249,11 +246,11 @@ The Code0 VS Code extension was used throughout development as the AI pair-progr
 - The production bundle (~870 kB) isn't code-split yet; lazy-loaded routes would improve first load.
 - Notifications are in-app only (no email/SMS on booking events).
 
-## 🔮 Roadmap ideas
+## Roadmap ideas
 UPI payment capture via payment gateway · smart-lock / OCPP integration for remote start-stop · dynamic pricing for peak hours · 2W/3W support · host KYC & charger verification badges · city-wise demand heatmaps for hosts deciding where to install.
 
 ---
 
-## 📄 License
+## License
 
 MIT — built as a full-stack development demonstration.

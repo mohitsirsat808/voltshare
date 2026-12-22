@@ -3,15 +3,7 @@ const config = require('./env');
 
 let memoryServer = null;
 
-/**
- * Connect to MongoDB.
- * - MONGO_URI set   → connect to that instance (Atlas or local MongoDB).
- * - MONGO_URI empty → zero-config dev mode: a temporary in-memory MongoDB
- *   is started and auto-seeded with demo data; data resets on restart.
- *
- * Exits the process on failure because the API is useless without a
- * database connection — but only after printing an actionable checklist.
- */
+
 async function connectDB() {
   let uri = config.mongoUri;
 
@@ -50,7 +42,6 @@ async function connectDB() {
     process.exit(1);
   }
 
-  // First boot on an empty database → load demo data automatically
   if (config.env !== 'test') {
     const User = require('../models/User');
     if ((await User.countDocuments()) === 0) {
@@ -61,7 +52,6 @@ async function connectDB() {
   }
 }
 
-/** Disconnect mongoose and stop the temporary in-memory MongoDB (if any). */
 async function closeDB() {
   await mongoose.disconnect();
   if (memoryServer) {

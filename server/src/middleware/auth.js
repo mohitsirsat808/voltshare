@@ -4,10 +4,7 @@ const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const config = require('../config/env');
 
-/**
- * Verifies the JWT in the Authorization header and attaches the
- * loaded user document to req.user.
- */
+
 const protect = asyncHandler(async (req, _res, next) => {
   const header = req.headers.authorization || '';
   if (!header.startsWith('Bearer ')) {
@@ -30,10 +27,7 @@ const protect = asyncHandler(async (req, _res, next) => {
   next();
 });
 
-/**
- * Restricts a route to certain roles, e.g. authorize('host').
- * Must run after `protect`.
- */
+
 const authorize = (...roles) => (req, _res, next) => {
   if (!req.user || !roles.includes(req.user.role)) {
     return next(ApiError.forbidden(`This action requires role: ${roles.join(' or ')}`));

@@ -1,4 +1,3 @@
-/** Small helpers shared by the test files. */
 const request = require('supertest');
 
 /** Registers a user and returns { token, user }. */
@@ -10,7 +9,6 @@ async function registerAndLogin(app, { name = 'Test User', email, password = 'pa
   return { token: res.body.data.token, user: res.body.data.user };
 }
 
-/** A valid charger payload; pass overrides to tweak individual fields. */
 function chargerPayload(overrides = {}) {
   return {
     title: '7.4 kW Home Charger – Test Layout',
@@ -25,7 +23,6 @@ function chargerPayload(overrides = {}) {
   };
 }
 
-/** YYYY-MM-DD of `offsetDays` from today (UTC, matches server validation). */
 function dateStr(offsetDays = 1) {
   return new Date(Date.now() + offsetDays * 86400000).toISOString().slice(0, 10);
 }

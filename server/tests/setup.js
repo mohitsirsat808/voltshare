@@ -1,7 +1,4 @@
-/**
- * Shared test harness: boots a fresh in-memory MongoDB per test file and
- * wipes collections between tests so each test starts from a clean slate.
- */
+
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const mongoose = require('mongoose');
 

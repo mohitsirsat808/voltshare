@@ -1,11 +1,4 @@
-/**
- * Hand-rolled request validation helpers.
- *
- * Every validate* function returns an array of { field, message }
- * objects; an empty array means the payload is acceptable. Controllers
- * throw ApiError(400) with this array so the client can show messages
- * next to the offending fields.
- */
+
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^(\+91[\s-]?)?[6-9]\d{9}$/; // Indian mobile numbers
@@ -144,10 +137,7 @@ function validateCharger(body) {
   };
 }
 
-/**
- * Validates a booking request body.
- * Returns the parsed booking fields plus any errors.
- */
+
 function validateBooking(body) {
   const errors = [];
   const { chargerId, date, startTime, endTime, paymentMethod } = body;

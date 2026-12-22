@@ -13,7 +13,7 @@ function createApp() {
 
   app.disable('x-powered-by');
   app.use(cors()); // dev-friendly: API may also run on a different port than the client
-  app.use(express.json({ limit: '100kb' })); // reject oversized payloads early
+  app.use(express.json({ limit: '100kb' }));
   if (config.env !== 'test') app.use(morgan('dev'));
 
   app.use('/api', apiRouter);

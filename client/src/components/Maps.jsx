@@ -11,10 +11,7 @@ function Recenter({ center, zoom }) {
   return null;
 }
 
-/**
- * Click-to-place marker picker used in the charger form.
- * `value` is {lat, lng} or null; onChange receives {lat, lng}.
- */
+
 export function LocationPicker({ value, onChange, center = [12.9352, 77.6245], zoom = 12 }) {
   function ClickCapture({ onPick }) {
     useMapEvents({

@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { StarRating } from './ui';
 
-/** Card summarising one charger for search results / lists. */
 export default function ChargerCard({ charger, onBook, selected = false }) {
   const c = charger;
   const distance = c.distanceKm;
